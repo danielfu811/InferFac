@@ -98,6 +98,68 @@ The factory composes these specialized components with reusable infrastructure t
 - **Engine Generator:** Composes and specializes runtime components and kernels for a model and hardware target.
 - **Validation and Benchmarking:** Tests correctness, numerical behavior, reliability, and performance before an engine is packaged for deployment.
 
+## Repository Layout
+
+The repository separates the factory's reusable inputs and orchestration from its self-contained engine outputs.
+
+```text
+InferFac/
+|-- gateway/                     # API endpoints, routing, request handling
+|-- engine-components/           # Reusable inputs for engine construction
+|   |-- runtime/                 # Scheduling, batching, memory management
+|   |-- cache/                   # KV-cache management components
+|   |-- models/                  # Architecture-specific building blocks
+|   |-- kernels/                 # GPU kernels and library adapters
+|   |-- backends/                # Hardware-specific platform services
+|   `-- interfaces/              # Component contracts
+|-- InferFac-Agent/              # Engine-generation control plane
+|   |-- analysis/                # Model analysis and hardware profiling
+|   |-- composition/             # Component selection and specialization
+|   |-- generation/              # Source and build-system generation
+|   |-- optimization/            # Tuning and benchmark-driven selection
+|   |-- validation/              # Generated-engine validation orchestration
+|   `-- templates/               # Standalone engine project templates
+|-- Output-Engines/              # Self-contained generated engine projects
+|-- tests/                       # Tests for the factory repository
+|   |-- components/              # Reusable component correctness
+|   |-- agent/                   # Analysis, composition, generation behavior
+|   |-- gateway/                 # Protocol and routing behavior
+|   `-- e2e/                     # Generate, isolated build, test, serve
+`-- docs/                        # Architecture and contributor documentation
+```
+
+These directories currently provide a scaffold, not implemented inference functionality. Empty directories are tracked with `.gitkeep` placeholders; remove a placeholder when adding that directory's first real file.
+
+The [engine architecture design](docs/engine-architecture-design.md) describes the initial PC-friendly deployment: a standalone Python gateway, a local multithreaded engine process, and an optional dashboard HTTP process.
+
+### Self-contained output engines
+
+Each generated engine lives under `Output-Engines/<model>/<target>-<variant>/`, where the variant distinguishes configurations such as precision and execution strategy. The following is the intended output structure, not an engine already included in the repository:
+
+```text
+Output-Engines/<model>/<target>-<variant>/
+|-- src/                         # Specialized execution and required components
+|-- include/                     # Engine public interfaces
+|-- kernels/                     # Selected or generated GPU kernels
+|-- configs/                     # Build and execution configuration
+|-- tests/                       # Unit, numerical, integration, smoke tests
+|-- benchmarks/                  # Engine-specific performance measurements
+|-- third_party/                 # Vendored dependencies, when appropriate
+|-- CMakeLists.txt               # Standalone build entry point
+|-- manifest.json                # Provenance and compatibility requirements
+`-- README.md                    # Build, test, and run instructions
+```
+
+An output engine must build, test, and run outside the InferFac checkout:
+
+- Include the required reusable component source, specialized implementations, and relevant unit tests. Do not reference the factory checkout through imports, symlinks, or build paths.
+- Do not require `InferFac-Agent/` or the repository's `gateway/` to execute. The gateway is an optional serving layer, not a dependency of standalone engine execution.
+- Declare external toolchains and libraries explicitly, with pinned versions and reproducible dependency setup. External model weights must have a pinned revision and retrieval instructions.
+- Record model and component revisions, target GPU compatibility, precision, kernel choices, toolchain versions, and validation results in the engine manifest.
+- Include all licenses and notices required by copied components and vendored dependencies.
+
+The agent selects or generates tests alongside the components it includes. Root `tests/` validates the factory and reusable inputs; each output engine's `tests/` validates that specific deliverable. Factory end-to-end tests must build and test an exported engine in isolation, without access to the factory checkout.
+
 ## Design Principles
 
 1. **Specialize where it matters.** Optimize model execution for the target architecture and hardware rather than forcing every workload through one universal path.
@@ -119,7 +181,8 @@ The project is intended to explore a systems-oriented stack:
 | Matrix operations | cuBLASLt, rocBLAS |
 | Multi-GPU communication | NCCL, RCCL |
 | Factory agent and automation | Python |
-| Gateway and monitoring UI | To be determined |
+| Gateway | Python |
+| Monitoring HTTP server and UI | To be determined |
 
 These are candidate technologies, not a statement that every component is already implemented.
 
