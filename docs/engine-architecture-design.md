@@ -77,6 +77,8 @@ The engine exposes a local request/control interface independent of HTTP. A stan
 
 ### Dashboard HTTP process
 
+The standalone HTTP server and browser UI live in the repository's `dashboard/` directory, separate from the gateway and engine components.
+
 The dashboard server serves a small browser UI and a read-only status endpoint. It consumes snapshots from the engine monitor worker over a separate local status interface; it does not inspect worker objects or poll the scheduler directly.
 
 It is optional and independently restartable. Stopping it must not affect inference, and it must display disconnected or stale status rather than presenting old data as current. It binds to loopback by default. Optional home LAN access follows the gateway's trusted-network profile, without mandatory authentication or TLS.

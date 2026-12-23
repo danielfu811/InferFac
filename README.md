@@ -105,6 +105,7 @@ The repository separates the factory's reusable inputs and orchestration from it
 ```text
 InferFac/
 |-- gateway/                     # API endpoints, routing, request handling
+|-- dashboard/                   # Lightweight HTTP server and browser status UI
 |-- engine-components/           # Reusable inputs for engine construction
 |   |-- runtime/                 # Scheduling, batching, memory management
 |   |-- cache/                   # KV-cache management components
