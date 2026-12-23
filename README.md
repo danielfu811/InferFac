@@ -108,7 +108,8 @@ InferFac/
 |-- dashboard/                   # Lightweight HTTP server and browser status UI
 |-- engine-components/           # Reusable inputs for engine construction
 |   |-- runtime/                 # Scheduling, batching, memory management
-|   |-- cache/                   # KV-cache management components
+|   |-- kv-cache/                # KV-cache management components
+|   |-- expert-cache/            # MoE expert residency and cache management
 |   |-- models/                  # Architecture-specific building blocks
 |   |-- kernels/                 # GPU kernels and library adapters
 |   |-- backends/                # Hardware-specific platform services
